@@ -1,6 +1,5 @@
 package guru.springframework.spring7restmvc.controllers;
 
-import guru.springframework.spring7restmvc.model.Beer;
 import guru.springframework.spring7restmvc.model.Customer;
 import guru.springframework.spring7restmvc.services.CustomerService;
 import lombok.AllArgsConstructor;
@@ -16,59 +15,56 @@ import java.util.UUID;
 @Slf4j
 @AllArgsConstructor
 @RestController
-@RequestMapping("/api/v1/customer")
 public class CustomerController {
 
-    private CustomerService customerService;
+    public static final String CUSTOMER_PATH = "/api/v1/customer";
+    public static final String CUSTOMER_PATH_ID = CUSTOMER_PATH + "/{customerId}";
 
-    @PatchMapping("{customerId}")
-    public ResponseEntity updateBeerPatchById(@RequestBody Customer customer,@PathVariable("customerId") UUID customerId) {
+    private final CustomerService customerService;
+
+    @PatchMapping(CUSTOMER_PATH_ID)
+    public ResponseEntity updateCustomerPatchById(@RequestBody Customer customer, @PathVariable("customerId") UUID customerId) {
 
         customerService.patchCustomerServiceById(customerId, customer);
 
-
         return new ResponseEntity(HttpStatus.NO_CONTENT);
-
     }
 
-    @DeleteMapping("{customerId}")
+    @DeleteMapping(CUSTOMER_PATH_ID)
     public ResponseEntity deleteCustomerById(@PathVariable("customerId") UUID customerId) {
 
         customerService.deleteCustomerById(customerId);
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
-
     }
 
-    @PutMapping("{customerId}")
-    private ResponseEntity updateBeer(@RequestBody Customer customer,@PathVariable("customerId") UUID customerId) {
+    @PutMapping(CUSTOMER_PATH_ID)
+    public ResponseEntity updateCustomer(@RequestBody Customer customer, @PathVariable("customerId") UUID customerId) {
 
         customerService.updateCustomer(customer, customerId);
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
-
     }
 
-        @PostMapping
+    @PostMapping(CUSTOMER_PATH)
     public ResponseEntity handelPost(@RequestBody Customer customer) {
 
         Customer savedCustomer = customerService.addNewCustomer(customer);
 
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Location", "/api/v1/customer/" + savedCustomer.getId().toString());
+        headers.add("Location", CUSTOMER_PATH + "/" + savedCustomer.getId().toString());
 
         return new ResponseEntity(headers, HttpStatus.CREATED);
     }
 
-    @RequestMapping(method = RequestMethod.GET)
-    public List<Customer> listCustomer(){
+    @GetMapping(value = CUSTOMER_PATH)
+    public List<Customer> listCustomer() {
         return customerService.listCustomer();
     }
 
-    @RequestMapping(value = "{customerId}", method = RequestMethod.GET)
-    public Customer getCustomerById(@PathVariable("customerId") UUID customerId){
+    @GetMapping(value = CUSTOMER_PATH_ID)
+    public Customer getCustomerById(@PathVariable("customerId") UUID customerId) {
 
-        log.debug("get Customer by id - in controller");
         return customerService.getCustomerById(customerId);
     }
 }
