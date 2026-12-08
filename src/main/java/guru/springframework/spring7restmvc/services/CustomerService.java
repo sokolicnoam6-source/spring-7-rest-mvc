@@ -13,9 +13,9 @@ public interface CustomerService {
 
     CustomerDTO addNewCustomer(CustomerDTO customer);
 
-    void updateCustomer(CustomerDTO customer, UUID customerId);
+    Optional<CustomerDTO> updateCustomer(CustomerDTO customer, UUID customerId);
 
-    void deleteCustomerById(UUID customerId);
+    boolean deleteCustomerById(UUID customerId);
 
-    void patchCustomerServiceById(UUID customerId, CustomerDTO customer);
+    Optional<CustomerDTO> patchCustomerServiceById(UUID customerId, CustomerDTO customer);
 }

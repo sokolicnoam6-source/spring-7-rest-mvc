@@ -10,12 +10,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
-
 @Slf4j
 @Service
 public class BeerServiceImpl implements BeerService {
 
-    private Map<UUID, BeerDTO> beerMap;
+    private final Map<UUID, BeerDTO> beerMap;
 
     public BeerServiceImpl() {
         this.beerMap = new HashMap<>();
@@ -62,23 +61,21 @@ public class BeerServiceImpl implements BeerService {
     }
 
     @Override
-    public List<BeerDTO> listBeers(){
+    public List<BeerDTO> listBeers() {
         return new ArrayList<>(beerMap.values());
     }
 
     @Override
     public Optional<BeerDTO> getBeerById(UUID id) {
-
-        log.debug("Get Beer by id - in service. id: " +id.toString());
-
-        return Optional.of(beerMap.get(id));
+        log.debug("Get Beer by id - in service. id: {}", id);
+        return Optional.ofNullable(beerMap.get(id));
     }
 
     @Override
     public BeerDTO saveNewBeer(BeerDTO beer) {
-
         BeerDTO savedBeer = BeerDTO.builder()
                 .id(UUID.randomUUID())
+                .version(1)
                 .createdDate(LocalDateTime.now())
                 .updateDate(LocalDateTime.now())
                 .beerName(beer.getBeerName())
@@ -96,11 +93,16 @@ public class BeerServiceImpl implements BeerService {
     @Override
     public Optional<BeerDTO> updateBeerById(UUID beerId, BeerDTO beer) {
         BeerDTO existingBeer = beerMap.get(beerId);
+        if (existingBeer == null) {
+            return Optional.empty();
+        }
 
         existingBeer.setBeerName(beer.getBeerName());
+        existingBeer.setBeerStyle(beer.getBeerStyle());
         existingBeer.setQuantityOnHand(beer.getQuantityOnHand());
         existingBeer.setUpc(beer.getUpc());
         existingBeer.setPrice(beer.getPrice());
+        existingBeer.setUpdateDate(LocalDateTime.now());
 
         beerMap.put(existingBeer.getId(), existingBeer);
         return Optional.of(existingBeer);
@@ -108,34 +110,47 @@ public class BeerServiceImpl implements BeerService {
 
     @Override
     public Boolean deleteBeerById(UUID beerId) {
-        beerMap.remove(beerId);
-
-        return true;
+        return beerMap.remove(beerId) != null;
     }
 
     @Override
-    public void patchBeerById(UUID beerId, BeerDTO beer) {
+    public Optional<BeerDTO> patchBeerById(UUID beerId, BeerDTO beer) {
         BeerDTO existing = beerMap.get(beerId);
+        if (existing == null) {
+            return Optional.empty();
+        }
 
-        if (StringUtils.hasText(beer.getBeerName())){
+        boolean updated = false;
+
+        if (StringUtils.hasText(beer.getBeerName())) {
             existing.setBeerName(beer.getBeerName());
+            updated = true;
         }
 
         if (beer.getBeerStyle() != null) {
             existing.setBeerStyle(beer.getBeerStyle());
+            updated = true;
         }
 
         if (beer.getPrice() != null) {
             existing.setPrice(beer.getPrice());
+            updated = true;
         }
 
-        if (beer.getQuantityOnHand() != null){
+        if (beer.getQuantityOnHand() != null) {
             existing.setQuantityOnHand(beer.getQuantityOnHand());
+            updated = true;
         }
 
         if (StringUtils.hasText(beer.getUpc())) {
             existing.setUpc(beer.getUpc());
+            updated = true;
         }
-    }
 
+        if (updated) {
+            existing.setUpdateDate(LocalDateTime.now());
+        }
+
+        return Optional.of(existing);
+    }
 }

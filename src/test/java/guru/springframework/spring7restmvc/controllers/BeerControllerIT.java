@@ -30,11 +30,40 @@ class BeerControllerIT {
     BeerMapper beerMapper;
 
 
+    @Test
+    void patchBeerByIdNotFoundTest() {
+        assertThrows(NotFoundException.class, () -> {
+            beerController.updateBeerPatchById(BeerDTO.builder().build(), UUID.randomUUID());
+        });
+    }
 
+
+    @Test
+    void patchBeerByIdTest() {
+        Beer beer = beerRepository.findAll().get(0);
+        BeerDTO beerDTO = beerMapper.beerToBeerDto(beer);
+        beerDTO.setId(null);
+        beerDTO.setVersion(null);
+        final String beerName = "UPDATED";
+        beerDTO.setBeerName(beerName);
+
+        ResponseEntity responseEntity = beerController.updateBeerPatchById(beerDTO, beer.getId());
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatusCode.valueOf(204));
+
+        Beer updatedBeer = beerRepository.findById(beer.getId()).get();
+        assertThat(updatedBeer.getBeerName()).isEqualTo(beerName);
+    }
+
+    @Test
+    void testDeleteByIDNotFound() {
+        assertThrows(NotFoundException.class, () -> {
+            beerController.deleteBeer(UUID.randomUUID());
+        });
+    }
     @Rollback
     @Transactional
     @Test
-    void deleteBeerById() {
+    void deleteBeerByIdTest() {
         Beer beer = beerRepository.findAll().get(0);
 
         ResponseEntity responseEntity = beerController.deleteBeer(beer.getId());
@@ -73,7 +102,7 @@ class BeerControllerIT {
     @Test
     void saveNewBeerTets() {
         BeerDTO beerDTO = BeerDTO.builder()
-                .beerName("My beer")
+                .beerName("gurus beers")
                 .build();
 
         ResponseEntity responseEntity = beerController.handelPost(beerDTO);

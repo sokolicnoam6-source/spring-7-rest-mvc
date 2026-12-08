@@ -25,7 +25,9 @@ public class CustomerController {
     @PatchMapping(CUSTOMER_PATH_ID)
     public ResponseEntity updateCustomerPatchById(@RequestBody CustomerDTO customer, @PathVariable("customerId") UUID customerId) {
 
-        customerService.patchCustomerServiceById(customerId, customer);
+        if(customerService.patchCustomerServiceById(customerId, customer).isEmpty()){
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }
@@ -33,15 +35,18 @@ public class CustomerController {
     @DeleteMapping(CUSTOMER_PATH_ID)
     public ResponseEntity deleteCustomerById(@PathVariable("customerId") UUID customerId) {
 
-        customerService.deleteCustomerById(customerId);
+        if(!customerService.deleteCustomerById(customerId)){
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }
 
     @PutMapping(CUSTOMER_PATH_ID)
     public ResponseEntity updateCustomer(@RequestBody CustomerDTO customer, @PathVariable("customerId") UUID customerId) {
-
-        customerService.updateCustomer(customer, customerId);
+        if (customerService.updateCustomer(customer, customerId).isEmpty()) {
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }
