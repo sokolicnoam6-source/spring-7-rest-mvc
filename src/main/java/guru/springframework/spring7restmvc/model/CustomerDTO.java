@@ -11,10 +11,10 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Customer {
+public class CustomerDTO {
     private UUID id;
-    private Integer version;
     private String customerName;
+    private Integer version;
     private String createdDate;
     private String lastModifiedDate;
 }

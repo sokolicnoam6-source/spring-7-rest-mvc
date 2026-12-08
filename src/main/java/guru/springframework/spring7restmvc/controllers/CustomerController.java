@@ -1,6 +1,6 @@
 package guru.springframework.spring7restmvc.controllers;
 
-import guru.springframework.spring7restmvc.model.Customer;
+import guru.springframework.spring7restmvc.model.CustomerDTO;
 import guru.springframework.spring7restmvc.services.CustomerService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +23,7 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @PatchMapping(CUSTOMER_PATH_ID)
-    public ResponseEntity updateCustomerPatchById(@RequestBody Customer customer, @PathVariable("customerId") UUID customerId) {
+    public ResponseEntity updateCustomerPatchById(@RequestBody CustomerDTO customer, @PathVariable("customerId") UUID customerId) {
 
         customerService.patchCustomerServiceById(customerId, customer);
 
@@ -39,7 +39,7 @@ public class CustomerController {
     }
 
     @PutMapping(CUSTOMER_PATH_ID)
-    public ResponseEntity updateCustomer(@RequestBody Customer customer, @PathVariable("customerId") UUID customerId) {
+    public ResponseEntity updateCustomer(@RequestBody CustomerDTO customer, @PathVariable("customerId") UUID customerId) {
 
         customerService.updateCustomer(customer, customerId);
 
@@ -47,9 +47,9 @@ public class CustomerController {
     }
 
     @PostMapping(CUSTOMER_PATH)
-    public ResponseEntity handelPost(@RequestBody Customer customer) {
+    public ResponseEntity handelPost(@RequestBody CustomerDTO customer) {
 
-        Customer savedCustomer = customerService.addNewCustomer(customer);
+        CustomerDTO savedCustomer = customerService.addNewCustomer(customer);
 
         HttpHeaders headers = new HttpHeaders();
         headers.add("Location", CUSTOMER_PATH + "/" + savedCustomer.getId().toString());
@@ -58,12 +58,12 @@ public class CustomerController {
     }
 
     @GetMapping(value = CUSTOMER_PATH)
-    public List<Customer> listCustomer() {
+    public List<CustomerDTO> listCustomer() {
         return customerService.listCustomer();
     }
 
     @GetMapping(value = CUSTOMER_PATH_ID)
-    public Customer getCustomerById(@PathVariable("customerId") UUID customerId) {
+    public CustomerDTO getCustomerById(@PathVariable("customerId") UUID customerId) {
 
         return customerService.getCustomerById(customerId).orElseThrow(NotFoundException::new);
     }

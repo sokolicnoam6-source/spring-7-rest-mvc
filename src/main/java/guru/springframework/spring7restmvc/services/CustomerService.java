@@ -1,21 +1,21 @@
 package guru.springframework.spring7restmvc.services;
 
-import guru.springframework.spring7restmvc.model.Customer;
+import guru.springframework.spring7restmvc.model.CustomerDTO;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface CustomerService {
-    List<Customer> listCustomer();
+    List<CustomerDTO> listCustomer();
 
-    Optional<Customer> getCustomerById(UUID id);
+    Optional<CustomerDTO> getCustomerById(UUID id);
 
-    Customer addNewCustomer(Customer customer);
+    CustomerDTO addNewCustomer(CustomerDTO customer);
 
-    void updateCustomer(Customer customer, UUID customerId);
+    void updateCustomer(CustomerDTO customer, UUID customerId);
 
     void deleteCustomerById(UUID customerId);
 
-    void patchCustomerServiceById(UUID customerId, Customer customer);
+    void patchCustomerServiceById(UUID customerId, CustomerDTO customer);
 }

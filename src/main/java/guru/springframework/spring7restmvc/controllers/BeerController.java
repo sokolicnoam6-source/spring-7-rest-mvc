@@ -1,7 +1,7 @@
 package guru.springframework.spring7restmvc.controllers;
 
 import guru.springframework.spring7restmvc.services.BeerService;
-import guru.springframework.spring7restmvc.model.Beer;
+import guru.springframework.spring7restmvc.model.BeerDTO;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -24,7 +24,7 @@ public class BeerController {
     private final BeerService beerService;
 
     @PatchMapping(BEER_PATH_ID)
-    public ResponseEntity updateBeerPatchById(@RequestBody Beer beer,@PathVariable("beerId") UUID beerId) {
+    public ResponseEntity updateBeerPatchById(@RequestBody BeerDTO beer, @PathVariable("beerId") UUID beerId) {
 
         beerService.patchBeerById(beerId, beer);
 
@@ -35,38 +35,44 @@ public class BeerController {
     @DeleteMapping(BEER_PATH_ID)
     public ResponseEntity deleteBeer(@PathVariable("beerId") UUID beerId) {
 
-        beerService.deleteBeerById(beerId);
+        if(!beerService.deleteBeerById(beerId)){
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
 
     }
 
     @PutMapping(BEER_PATH_ID)
-    private ResponseEntity updateBeer(@RequestBody Beer beer,@PathVariable("beerId") UUID beerId) {
+    ResponseEntity updateBeer(@RequestBody BeerDTO beer, @PathVariable("beerId") UUID beerId) {
 
-        beerService.updateBeerById(beerId, beer);
+       if (beerService.updateBeerById(beerId, beer).isEmpty()){
+           throw new NotFoundException();
+       }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }
 
     @PostMapping(BEER_PATH)
-    public ResponseEntity handelPost(@RequestBody Beer beer) {
+    public ResponseEntity handelPost(@RequestBody BeerDTO beer) {
 
-        Beer savedBeer = beerService.saveNewBeer(beer);
+        BeerDTO savedBeer = beerService.saveNewBeer(beer);
 
-           HttpHeaders headers = new HttpHeaders();
-            headers.add("LOCATION", "/api/v1/beer/" + savedBeer.getId().toString());
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("LOCATION", "/api/v1/beer/" + savedBeer.getId().toString());
+
+
 
         return new ResponseEntity(headers, HttpStatus.CREATED);
     }
 
     @GetMapping(value = BEER_PATH)
-    public List<Beer> listBeers(){
+    public List<BeerDTO> listBeers(){
         return beerService.listBeers();
     }
 
     @GetMapping(value = BEER_PATH_ID)
-    public Beer getBeerById(@PathVariable("beerId") UUID beerId){
+    public BeerDTO getBeerById(@PathVariable("beerId") UUID beerId){
 
         log.debug("Get Beer by id - in controller");
 
