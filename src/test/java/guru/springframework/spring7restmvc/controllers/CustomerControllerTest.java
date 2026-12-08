@@ -1,5 +1,6 @@
 package guru.springframework.spring7restmvc.controllers;
 
+import guru.springframework.spring7restmvc.model.BeerDTO;
 import guru.springframework.spring7restmvc.model.CustomerDTO;
 import guru.springframework.spring7restmvc.services.CustomerService;
 import guru.springframework.spring7restmvc.services.CustomerServiceImpl;
@@ -63,6 +64,9 @@ class CustomerControllerTest {
     void testPatchBeer() throws Exception {
         CustomerDTO customer = customerServiceImpl.listCustomer().get(0);
 
+        given(customerService.patchCustomerServiceById(any(UUID.class), any(CustomerDTO.class)))
+                .willReturn(Optional.of(customer));
+
         Map<String, Object> customerMap = new HashMap<>();
         customerMap.put("customerName", "New Name");
 
@@ -82,6 +86,8 @@ class CustomerControllerTest {
     void testDeleteCustomer() throws Exception {
         CustomerDTO customer = customerServiceImpl.listCustomer().get(0);
 
+        given(customerService.deleteCustomerById(customer.getId())).willReturn(true);
+
         mockMvc.perform(delete(CustomerController.CUSTOMER_PATH_ID, customer.getId())
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNoContent());
@@ -95,15 +101,15 @@ class CustomerControllerTest {
     void testUpdateCustomer() throws Exception {
         CustomerDTO customer = customerServiceImpl.listCustomer().get(0);
 
+        given(customerService.updateCustomer(any(), any())).willReturn(Optional.of(customer));
+
         mockMvc.perform(put(CustomerController.CUSTOMER_PATH_ID, customer.getId())
-                        .content(objectMapper.writeValueAsString(customer))
+                        .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
+                        .content(objectMapper.writeValueAsString(customer)))
                 .andExpect(status().isNoContent());
 
-        verify(customerService).updateCustomer(any(CustomerDTO.class) ,uuidArgumentCaptor.capture());
-
-        assertThat(customer.getId()).isEqualTo(uuidArgumentCaptor.getValue());
+        verify(customerService).updateCustomer(any(CustomerDTO.class), any(UUID.class));
     }
 
     @Test

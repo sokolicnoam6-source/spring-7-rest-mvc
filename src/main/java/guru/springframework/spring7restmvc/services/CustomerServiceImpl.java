@@ -10,7 +10,7 @@ import java.util.*;
 @Service
 public class CustomerServiceImpl implements CustomerService {
 
-    private Map<UUID, CustomerDTO> customerMap;
+    private final Map<UUID, CustomerDTO> customerMap;
 
     public CustomerServiceImpl() {
         this.customerMap = new HashMap<>();
@@ -42,12 +42,11 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Optional<CustomerDTO> getCustomerById(UUID id) {
-        return Optional.of(customerMap.get(id));
+        return Optional.ofNullable(customerMap.get(id));
     }
 
     @Override
     public CustomerDTO addNewCustomer(CustomerDTO customer) {
-
         CustomerDTO savedCustomer = CustomerDTO.builder()
                 .customerName(customer.getCustomerName())
                 .id(UUID.randomUUID())
@@ -62,25 +61,36 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public void updateCustomer(CustomerDTO customer, UUID customerId) {
+    public Optional<CustomerDTO> updateCustomer(CustomerDTO customer, UUID customerId) {
         CustomerDTO existingCustomer = customerMap.get(customerId);
+        if (existingCustomer == null) {
+            return Optional.empty();
+        }
+
         existingCustomer.setCustomerName(customer.getCustomerName());
+        existingCustomer.setLastModifiedDate(String.valueOf(LocalDateTime.now()));
         customerMap.put(customerId, existingCustomer);
 
+        return Optional.of(existingCustomer);
     }
 
     @Override
-    public void deleteCustomerById(UUID customerId) {
-        customerMap.remove(customerId);
+    public boolean deleteCustomerById(UUID customerId) {
+        return customerMap.remove(customerId) != null;
     }
 
     @Override
-    public void patchCustomerServiceById(UUID customerId, CustomerDTO customer) {
+    public Optional<CustomerDTO> patchCustomerServiceById(UUID customerId, CustomerDTO customer) {
         CustomerDTO existing = customerMap.get(customerId);
+        if (existing == null) {
+            return Optional.empty();
+        }
 
         if (StringUtils.hasText(customer.getCustomerName())) {
             existing.setCustomerName(customer.getCustomerName());
+            existing.setLastModifiedDate(String.valueOf(LocalDateTime.now()));
         }
 
+        return Optional.of(existing);
     }
 }

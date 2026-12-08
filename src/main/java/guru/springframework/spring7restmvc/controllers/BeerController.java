@@ -24,12 +24,13 @@ public class BeerController {
     private final BeerService beerService;
 
     @PatchMapping(BEER_PATH_ID)
-    public ResponseEntity updateBeerPatchById(@RequestBody BeerDTO beer, @PathVariable("beerId") UUID beerId) {
+    public ResponseEntity<?> updateBeerPatchById(@RequestBody BeerDTO beer,
+                                                 @PathVariable("beerId") UUID beerId) {
+        if (beerService.patchBeerById(beerId, beer).isEmpty()) {
+            throw new NotFoundException();
+        }
 
-        beerService.patchBeerById(beerId, beer);
-
-        return new ResponseEntity(HttpStatus.NO_CONTENT);
-
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @DeleteMapping(BEER_PATH_ID)
