@@ -2,9 +2,13 @@ package guru.springframework.spring7restmvc.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
+
 
 @Getter
 @Setter
@@ -17,12 +21,13 @@ public class Customer {
     @Id
     @GeneratedValue(generator = "UUID")
     @UuidGenerator
-    @Column(updatable = false, nullable = false, length = 36, columnDefinition = "varChar")
+    @Column(length = 36, updatable = false, nullable = false)
+    @JdbcTypeCode(SqlTypes.CHAR)
     private UUID id;
-    private String customerName;
+    private String name;
 
     @Version
     private Integer version;
-    private String createdDate;
-    private String lastModifiedDate;
+    private LocalDateTime createdDate;
+    private LocalDateTime updateDate;
 }

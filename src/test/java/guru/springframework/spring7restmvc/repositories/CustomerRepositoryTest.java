@@ -17,7 +17,7 @@ class CustomerRepositoryTest {
     @Test
     void testSaveCustomer() {
         Customer customer = customerRepository.save(Customer.builder()
-                        .customerName("My Name")
+                        .name("My Name")
                 .build());
 
         assertThat(customer.getId()).isNotNull();

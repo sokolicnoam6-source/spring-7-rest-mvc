@@ -45,7 +45,7 @@ public class CustomerServiceJPA implements CustomerService {
         AtomicReference<Optional<CustomerDTO>> atomicReference = new AtomicReference<>();
 
         customerRepository.findById(customerId).ifPresentOrElse(foundCustomer -> {
-            foundCustomer.setCustomerName(customer.getCustomerName());
+            foundCustomer.setName(customer.getCustomerName());
 
             atomicReference.set(Optional.of(customerMapper
                     .customerToCustomerDto(customerRepository.save(foundCustomer))));
@@ -70,8 +70,8 @@ public class CustomerServiceJPA implements CustomerService {
         AtomicReference<Optional<CustomerDTO>> atomicReference = new AtomicReference<>();
 
         customerRepository.findById(customerId).ifPresentOrElse(foundCustomer -> {
-            if (StringUtils.hasText(foundCustomer.getCustomerName())) {
-                foundCustomer.setCustomerName(customer.getCustomerName());
+            if (StringUtils.hasText(foundCustomer.getName())) {
+                foundCustomer.setName(customer.getCustomerName());
             }
 
             atomicReference.set(Optional.of(customerMapper
