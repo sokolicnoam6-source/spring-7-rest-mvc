@@ -6,11 +6,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class BootstrapTest {
 
     @Autowired
@@ -30,8 +32,8 @@ class BootstrapTest {
     void testRun() throws Exception {
         bootstrap.run(null);
 
-        assertThat(beerRepository.count()).isGreaterThan(0);
-        assertThat(customerRepository.count()).isGreaterThan(0);
+        assertThat(beerRepository.count()).isEqualTo(3);
+        assertThat(customerRepository.count()).isEqualTo(2);
 
     }
 }
