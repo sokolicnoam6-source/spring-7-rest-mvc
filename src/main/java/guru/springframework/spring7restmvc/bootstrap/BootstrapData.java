@@ -65,11 +65,11 @@ public class BootstrapData implements CommandLineRunner {
     private void loadCustomerData() {
         if (customerRepository.count() == 0) {
             Customer customer1 = Customer.builder()
-                    .customerName("amit")
+                    .name("amit")
                     .build();
 
             Customer customer2 = Customer.builder()
-                    .customerName("omar")
+                    .name("omar")
                     .build();
 
             customerRepository.saveAll(List.of(customer1, customer2));
