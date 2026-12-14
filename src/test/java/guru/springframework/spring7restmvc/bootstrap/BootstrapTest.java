@@ -2,18 +2,23 @@ package guru.springframework.spring7restmvc.bootstrap;
 
 import guru.springframework.spring7restmvc.repositories.BeerRepository;
 import guru.springframework.spring7restmvc.repositories.CustomerRepository;
+import guru.springframework.spring7restmvc.services.BeerCsvService;
+import guru.springframework.spring7restmvc.services.BeerCsvServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(BeerCsvServiceImpl.class)
 class BootstrapTest {
+
 
     @Autowired
     BeerRepository beerRepository;
@@ -21,19 +26,21 @@ class BootstrapTest {
     @Autowired
     CustomerRepository customerRepository;
 
-    BootstrapData bootstrap;
+    @Autowired
+    BeerCsvService csvService;
 
+    BootstrapData bootstrapData;
 
     @BeforeEach
     void setUp() {
-        bootstrap = new BootstrapData(beerRepository, customerRepository);
+        bootstrapData = new BootstrapData(beerRepository, customerRepository, csvService);
     }
+
     @Test
-    void testRun() throws Exception {
-        bootstrap.run(null);
+    void Testrun() throws Exception {
+        bootstrapData.run(null);
 
-        assertThat(beerRepository.count()).isEqualTo(3);
+        assertThat(beerRepository.count()).isEqualTo(2413);
         assertThat(customerRepository.count()).isEqualTo(2);
-
     }
 }

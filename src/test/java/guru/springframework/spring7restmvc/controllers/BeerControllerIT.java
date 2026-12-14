@@ -177,7 +177,7 @@ class BeerControllerIT {
     void testListBeers() {
     List<BeerDTO> dotos = beerController.listBeers();
 
-    assertThat(dotos.size()).isEqualTo(3);
+    assertThat(dotos.size()).isEqualTo(2413);
     }
 
     @Rollback
