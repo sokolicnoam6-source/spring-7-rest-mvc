@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,16 +28,16 @@ class BeerRepositoryTest {
 
     @Test
     void testGetBeerListByName() {
-        List<Beer> beerList = beerRepository.findAllByBeerNameIsLikeIgnoreCase("%IPA%");
+        Page<Beer> beerList = beerRepository.findAllByBeerNameIsLikeIgnoreCase("%IPA%", null);
 
-        assertThat(beerList.size()).isEqualTo(336);
+        assertThat(beerList.getContent().size()).isEqualTo(336);
     }
 
     @Test
     void testGetBeerListByStyle() {
-        List<Beer> beerList = beerRepository.findAllByBeerStyle(BeerStyle.IPA);
+        Page<Beer> beerList = beerRepository.findAllByBeerStyle(BeerStyle.IPA, null);
 
-        assertThat(beerList.size()).isEqualTo(548);
+        assertThat(beerList.getContent().size()).isEqualTo(548);
     }
 
     @Test
