@@ -4,6 +4,7 @@ import guru.springframework.spring7restmvc.entities.Customer;
 import guru.springframework.spring7restmvc.mappers.CustomerMapper;
 import guru.springframework.spring7restmvc.model.BeerDTO;
 import guru.springframework.spring7restmvc.model.CustomerDTO;
+import guru.springframework.spring7restmvc.repositories.BeerOrderRepository;
 import guru.springframework.spring7restmvc.repositories.CustomerRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,9 @@ class CustomerControllerIT {
 
     @Autowired
     CustomerMapper customerMapper;
+
+    @Autowired
+    BeerOrderRepository beerOrderRepository;
 
     @Test
     void patchCustomerByIdNotFoundTest() {
@@ -126,6 +130,7 @@ class CustomerControllerIT {
     @Transactional
     @Test
     void testListCustomerIsEmpty() {
+        beerOrderRepository.deleteAll();
         customerRepository.deleteAll();
         List<CustomerDTO> dotos = customerController.listCustomer();
 
